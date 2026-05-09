@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Project Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fake Project Detector</h1>
+            <p>Analyze GitHub repositories for authenticity, complexity, and tutorial-copying red flags.</p>
+        </header>
+
+        <main>
+            <form id="analyze-form">
+                <div class="input-group">
+                    <input type="url" id="repo-url" placeholder="https://github.com/owner/repo" required>
+                    <button type="submit" id="submit-btn">
+                        <span class="btn-text">Analyze</span>
+                        <div class="loader" id="btn-loader"></div>
+                    </button>
+                </div>
+            </form>
+
+            <div id="results" class="results-container hidden">
+                <div class="score-cards">
+                    <div class="card">
+                        <h3>Authenticity Score</h3>
+                        <div class="score" id="auth-score">--</div>
+                    </div>
+                    <div class="card">
+                        <h3>Complexity Score</h3>
+                        <div class="score" id="comp-score">--</div>
+                    </div>
+                </div>
+
+                <div class="verdict-card">
+                    <h3>Verdict</h3>
+                    <p id="verdict-text">--</p>
+                </div>
+
+                <div class="flags-card">
+                    <h3>Red Flags</h3>
+                    <ul id="flags-list">
+                    </ul>
+                </div>
+                
+                <div class="debug-card">
+                    <h3>Raw Data (Phase 1)</h3>
+                    <pre id="debug-data"></pre>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
