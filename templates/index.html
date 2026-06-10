@@ -3,57 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fake Project Detector</title>
+    <title>GitHub Repo Audit</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
+    <div class="wrapper">
         <header>
-            <h1>Fake Project Detector</h1>
-            <p>Analyze GitHub repositories for authenticity, complexity, and tutorial-copying red flags.</p>
+            <h1>GitHub Repo Audit</h1>
+            <p>A simple tool to audit GitHub repository authenticity and code complexity.</p>
         </header>
 
         <main>
             <form id="analyze-form">
-                <div class="input-group">
-                    <input type="url" id="repo-url" placeholder="https://github.com/owner/repo" required>
-                    <button type="submit" id="submit-btn">
-                        <span class="btn-text">Analyze</span>
-                        <div class="loader" id="btn-loader"></div>
-                    </button>
-                </div>
+                <input type="url" id="repo-url" placeholder="https://github.com/owner/repo" required>
+                <button type="submit" id="submit-btn">
+                    <span class="btn-text">Audit</span>
+                    <div class="loader" id="btn-loader"></div>
+                </button>
             </form>
 
+            <div id="error-banner" class="error-banner hidden"></div>
+
             <div id="results" class="results-container hidden">
-                <div class="score-cards">
-                    <div class="card">
-                        <h3>Authenticity Score</h3>
-                        <div class="score" id="auth-score">--</div>
+                <div class="score-summary">
+                    <div class="score-item">
+                        <span class="label">Authenticity Score</span>
+                        <div class="value"><span id="auth-score">0</span>%</div>
                     </div>
-                    <div class="card">
-                        <h3>Complexity Score</h3>
-                        <div class="score" id="comp-score">--</div>
+                    <div class="score-item">
+                        <span class="label">Complexity Score</span>
+                        <div class="value"><span id="comp-score">0</span>/100</div>
                     </div>
                 </div>
 
-                <div class="verdict-card">
-                    <h3>Verdict</h3>
+                <div class="verdict-box">
+                    <span class="label">Verdict</span>
                     <p id="verdict-text">--</p>
                 </div>
 
-                <div class="flags-card">
-                    <h3>Red Flags</h3>
+                <div class="stats-bar">
+                    <div class="stat">
+                        <strong>Stars:</strong> <span id="stat-stars">0</span>
+                    </div>
+                    <div class="stat">
+                        <strong>Forks:</strong> <span id="stat-forks">0</span>
+                    </div>
+                    <div class="stat">
+                        <strong>Contributors:</strong> <span id="stat-contributors">0</span>
+                    </div>
+                </div>
+
+                <div class="flags-box">
+                    <h2>Auditing Checks & Red Flags</h2>
                     <ul id="flags-list">
+                        <!-- Populated by JS -->
                     </ul>
                 </div>
-                
-                <div class="debug-card">
-                    <h3>Raw Data (Phase 1)</h3>
+
+                <details class="debug-details">
+                    <summary>Raw JSON Data</summary>
                     <pre id="debug-data"></pre>
-                </div>
+                </details>
             </div>
         </main>
+
+        <footer>
+            <p>Analyzes repository commits, contributor count, shallow ML dependencies, and README similarity.</p>
+        </footer>
     </div>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
