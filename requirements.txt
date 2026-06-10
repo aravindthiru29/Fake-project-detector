@@ -1,4 +1,6 @@
 Flask==3.0.3
 requests==2.31.0
-sentence-transformers==2.7.0
-torch==2.3.0
+## The heavy ML dependencies below are commented out to avoid Vercel bundle limits.
+## To enable local model inference install these in a separate environment.
+# sentence-transformers==2.7.0
+# torch==2.3.0
