@@ -1,8 +1,27 @@
+import os
+import sys
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+# Ensure the root directory is in the sys.path so we can import services
+sys.path.insert(0, os.path.dirname(__file__))
+
 from flask import Flask, request, jsonify, render_template
 from services.github_service import GitHubService
 from services.analysis_service import AnalysisService
 
-app = Flask(__name__)
+# Initialize the Flask application
+# Vercel's working directory may not be the root, so we give absolute paths
+app = Flask(
+    __name__,
+    template_folder=os.path.join(os.path.dirname(__file__), 'templates'),
+    static_folder=os.path.join(os.path.dirname(__file__), 'static')
+)
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -14,15 +33,18 @@ def analyze_repo():
         return jsonify({"error": "repo_url is required"}), 400
 
     repo_url = data['repo_url']
+    
     # Phase 1: GitHub Data Extraction
     github_service = GitHubService()
     try:
         repo_data = github_service.extract_data(repo_url)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+        
     # Phase 2: Heuristic Engine
     analysis_service = AnalysisService()
     flags = analysis_service.analyze_heuristics(repo_data)
+    
     # Phase 3: README NLP Analysis
     try:
         from services.nlp_service import NLPService
@@ -31,9 +53,10 @@ def analyze_repo():
         nlp_score = nlp_service.analyze_readme_similarity(readme_text)
         if nlp_score > 0.8:
             flags.append("README is highly similar to known tutorial projects.")
-    except ImportError:
+    except Exception as e:
         nlp_score = 0
-        print("WARNING: sentence-transformers not installed. Skipping NLP analysis.")
+        print(f"WARNING: NLP analysis skipped due to error: {e}")
+        
     # Phase 4: Code Complexity (AST)
     python_files = [f for f in repo_data.get("file_structure", []) if f.endswith('.py')]
     raw_files = github_service.fetch_python_files(repo_url, python_files)
@@ -42,6 +65,7 @@ def analyze_repo():
     
     if complexity_data.get("shallow_ml"):
         flags.append("Shallow ML detected: model.fit() called without preprocessing.")
+        
     # Basic logic to adjust verdict/scores for now
     auth_score = 100 - (len(flags) * 25)
     auth_score = max(0, auth_score)
