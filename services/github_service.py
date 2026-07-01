@@ -73,12 +73,13 @@ class GitHubService:
             "readme_text": readme_text
         }
 
-    def fetch_python_files(self, repo_url: str, file_paths: list) -> Dict[str, str]:
-        """Fetches the raw content of up to 5 Python files for AST analysis."""
+    def fetch_source_files(self, repo_url: str, file_paths: list) -> Dict[str, str]:
+        """Fetches the raw content of up to 5 source files for analysis."""
         owner, repo = parse_github_url(repo_url)
         files = {}
+        allowed_exts = ('.py', '.js', '.ts', '.java', '.cpp', '.c', '.cs', '.go', '.rb', '.php', '.rs')
         for path in file_paths:
-            if not path.endswith('.py'):
+            if not path.endswith(allowed_exts):
                 continue
             url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
             resp = requests.get(url, headers=self.headers)

@@ -13,9 +13,6 @@ venv/
 env/
 ENV/
 
-# Vercel Configuration
-.vercel/
-
 # OS generated files
 .DS_Store
 Thumbs.db

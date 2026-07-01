@@ -5,13 +5,6 @@ from typing import List
 
 
 class NLPService:
-    """Lightweight NLP service that uses the Hugging Face Inference API for embeddings.
-
-    To use in Vercel without bundling large ML packages, set the environment
-    variable `HUGGINGFACE_API_TOKEN` in your project settings. The default
-    model used is `sentence-transformers/all-MiniLM-L6-v2` but can be overridden
-    with `HUGGINGFACE_EMBEDDING_MODEL`.
-    """
 
     def __init__(self):
         self.hf_token = os.getenv("HUGGINGFACE_API_TOKEN")
@@ -84,7 +77,6 @@ class NLPService:
 
         readme_text = readme_text[:2000]
         readme_embedding = self._embed_text(readme_text)
-
         similarities = [self._cosine_similarity(readme_embedding, t) for t in self.tutorial_embeddings]
         max_sim = max(similarities) if similarities else 0.0
         return max(0.0, min(1.0, float(max_sim)))

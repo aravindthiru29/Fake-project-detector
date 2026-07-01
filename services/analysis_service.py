@@ -36,11 +36,13 @@ class AnalysisService:
             
         return flags
 
-    def analyze_code_complexity(self, python_files: Dict[str, str]) -> Dict[str, Any]:
+    def analyze_code_complexity(self, source_files: Dict[str, str]) -> Dict[str, Any]:
         """
-        Phase 4: Code Complexity Analysis using AST
+        Phase 4: Code Complexity Analysis
+        Uses AST for Python, and fallback text-analysis for others.
         """
         import ast
+        import re
         total_functions = 0
         total_classes = 0
         max_depth = 0
@@ -48,32 +50,40 @@ class AnalysisService:
         preprocessing_keywords = ['StandardScaler', 'MinMaxScaler', 'train_test_split', 'fillna', 'dropna']
         has_preprocessing = False
         
-        for filename, code in python_files.items():
+        for filename, code in source_files.items():
             if not code:
                 continue
-            try:
-                tree = ast.parse(code)
-                for node in ast.walk(tree):
-                    if isinstance(node, ast.FunctionDef):
-                        total_functions += 1
-                    elif isinstance(node, ast.ClassDef):
-                        total_classes += 1
-                    elif isinstance(node, ast.Call):
-                        if isinstance(node.func, ast.Attribute) and node.func.attr == 'fit':
-                            ml_fit_calls += 1
-                    elif isinstance(node, ast.Name):
-                        if node.id in preprocessing_keywords:
-                            has_preprocessing = True
-                            
-                # Rough depth estimation via indentation
-                lines = code.split('\n')
-                for line in lines:
-                    spaces = len(line) - len(line.lstrip(' '))
-                    depth = spaces // 4
-                    if depth > max_depth:
-                        max_depth = depth
-            except SyntaxError:
-                continue
+            
+            # Rough depth estimation via indentation
+            lines = code.split('\n')
+            for line in lines:
+                spaces = len(line) - len(line.lstrip(' '))
+                depth = spaces // 4
+                if depth > max_depth:
+                    max_depth = depth
+
+            if filename.endswith('.py'):
+                try:
+                    tree = ast.parse(code)
+                    for node in ast.walk(tree):
+                        if isinstance(node, ast.FunctionDef):
+                            total_functions += 1
+                        elif isinstance(node, ast.ClassDef):
+                            total_classes += 1
+                        elif isinstance(node, ast.Call):
+                            if isinstance(node.func, ast.Attribute) and node.func.attr == 'fit':
+                                ml_fit_calls += 1
+                        elif isinstance(node, ast.Name):
+                            if node.id in preprocessing_keywords:
+                                has_preprocessing = True
+                except SyntaxError:
+                    continue
+            else:
+                # Basic text analysis for non-Python languages
+                func_matches = re.findall(r'\b(function|def|void|int|String|public|private)\s+\w+\s*\(', code)
+                total_functions += len(func_matches)
+                class_matches = re.findall(r'\bclass\s+\w+', code)
+                total_classes += len(class_matches)
                 
         # Calculate a score 0-100
         score = 0
