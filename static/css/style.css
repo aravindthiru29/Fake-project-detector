@@ -314,3 +314,28 @@ footer p {
 .hidden {
     display: none !important;
 }
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+    body {
+        padding: 1.5rem 1rem;
+    }
+    
+    .wrapper {
+        padding: 1.5rem;
+    }
+
+    form {
+        flex-direction: column;
+    }
+
+    .score-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-bar {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+}

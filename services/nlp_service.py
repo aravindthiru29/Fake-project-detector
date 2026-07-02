@@ -3,9 +3,7 @@ import math
 import requests
 from typing import List
 
-
 class NLPService:
-
     def __init__(self):
         self.hf_token = os.getenv("HUGGINGFACE_API_TOKEN")
         if not self.hf_token:
@@ -15,7 +13,6 @@ class NLPService:
             )
 
         self.model = os.getenv("HUGGINGFACE_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-
         self.tutorial_corpus = [
             "This project demonstrates how to build a basic flask application.",
             "A simple machine learning project to predict house prices using linear regression.",
@@ -34,7 +31,6 @@ class NLPService:
         resp = requests.post(url, headers=headers, json=payload, timeout=30)
         resp.raise_for_status()
         data = resp.json()
-
         # HF inference may return a dict with 'embedding' or a list of floats directly.
         if isinstance(data, dict):
             if "error" in data:

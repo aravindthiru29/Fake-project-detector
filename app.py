@@ -30,7 +30,6 @@ def analyze_repo():
     data = request.get_json()
     if not data or 'repo_url' not in data:
         return jsonify({"error": "repo_url is required"}), 400
-
     repo_url = data['repo_url']
     
     # Phase 1: GitHub Data Extraction
